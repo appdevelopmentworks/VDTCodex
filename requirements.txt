@@ -1,0 +1,11 @@
+PySide6
+yt-dlp
+ffmpeg-python
+faster-whisper
+argostranslate
+requests
+pydub
+soundfile
+python-dotenv
+PyYAML
+google-generativeai

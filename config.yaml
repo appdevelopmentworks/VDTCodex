@@ -1,0 +1,41 @@
+voicevox:
+  host: 127.0.0.1
+  port: 50021
+  speaker_id: 1
+  speed: 1.5
+  pitch: 0.0
+  # VOICEVOX HTTP settings
+  timeout_query: 45   # /audio_query timeout (seconds)
+  timeout_synth: 90   # /synthesis timeout (seconds)
+  retries: 2          # retry count on failure
+  retry_backoff: 1.5  # exponential backoff base (seconds)
+stt:
+  model_size: medium
+  device: cpu
+  compute_type: int8
+  chunk_minutes: 10
+  vad: true
+translate:
+  mode: groq
+  source_lang: auto
+  target_lang: ja
+io:
+  work_dir: ./work
+  out_dir: ./output
+  keep_intermediate: true
+runtime:
+  log_dir: ./logs
+audio:
+  align: true
+subs:
+  enabled: false
+download:
+  format: bestvideo*+bestaudio/best
+
+output:
+  preview:
+    enabled: true    # プレビュー用に軽量MP4を追加で作成（既定 ON）
+    height: 720      # 縦解像度（横は自動）
+    crf: 28          # 画質（小さいほど高画質/大きいほど小容量）
+    preset: veryfast  # x264 プリセット
+    audio_bitrate: 96k # AAC 音声ビットレート

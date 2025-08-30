@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.pyo
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.python-version
+
+# App artifacts
+work/
+output/
+logs/
+*.log
+
+# Build
+dist/
+build/
+*.spec
+
+# Editors/OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets and environment (keep example)
+.env
+.env.local
+.env.production
+!.env.example

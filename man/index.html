@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VDTO ユーザーマニュアル</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="container">
+      <h1>VDTO — YouTube 吹き替え・翻訳アプリ ユーザーマニュアル</h1>
+      <p class="lead">音声→文字起こし→翻訳→TTS 吹き替え→映像合成を一貫して行うデスクトップアプリです。</p>
+      <nav class="toc">
+        <strong>目次</strong>
+        <ol>
+          <li><a href="#intro">はじめに</a></li>
+          <li><a href="#install">インストール</a></li>
+          <li><a href="#gui">GUI の使い方</a></li>
+          <li><a href="#cli">CLI の使い方</a></li>
+          <li><a href="#settings">設定と環境変数</a></li>
+          <li><a href="#translate">翻訳モード（Groq 既定）</a></li>
+          <li><a href="#stt">STT（文字起こし）</a></li>
+          <li><a href="#audio">Audio/TTS（VOICEVOX）</a></li>
+          <li><a href="#download">ダウンロード設定のコツ</a></li>
+          <li><a href="#troubleshoot">トラブルシュート</a></li>
+          <li><a href="#faq">よくある質問</a></li>
+        </ol>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="intro">
+        <h2>1. はじめに</h2>
+        <p>
+          VDTO は YouTube 動画を対象に、音声の文字起こし（STT）、機械翻訳、VOICEVOX による吹き替え音声合成、
+          そして映像との合成（mux）までの一連の処理を自動化します。GUI と CLI の両方に対応しています。
+        </p>
+      </section>
+
+      <section id="install">
+        <h2>2. インストール</h2>
+        <ol>
+          <li>Python 3.10+ を用意（Windows 推奨）</li>
+          <li>FFmpeg をインストールし PATH を通す</li>
+          <li>VOICEVOX ENGINE を起動（<code>http://127.0.0.1:50021</code>）</li>
+          <li>仮想環境を作成・有効化し依存をインストール
+            <pre><code>py -3.12 -m venv .venv
+./.venv/Scripts/Activate.ps1
+python -m pip install -U pip
+python -m pip install -r requirements.txt</code></pre>
+          </li>
+        </ol>
+      </section>
+
+      <section id="gui">
+        <h2>3. GUI の使い方</h2>
+        <p>プロジェクト直下で以下を実行します（.env も自動読込されます）。</p>
+        <pre><code>python -m app.main --gui</code></pre>
+        <ul>
+          <li><strong>Main タブ</strong>: URL、入出力先、翻訳モード（既定: <code>groq</code>）、入出力言語、字幕、API キーを設定</li>
+          <li><strong>Audio タブ</strong>: VOICEVOX の話者ID・速度・ピッチ・尺合わせ（速度の既定は <code>1.5</code>）</li>
+          <li><strong>STT タブ</strong>: Whisper（faster‑whisper）のモデル等（既定は <code>medium</code>）</li>
+          <li><strong>Run タブ</strong>: 進行状況の確認、強制再実行やダウンロードスキップの指定</li>
+        </ul>
+      </section>
+
+      <section id="cli">
+        <h2>4. CLI の使い方</h2>
+        <p>基本実行例:</p>
+        <pre><code>python -m app.main --url "&lt;YouTube URL&gt;" --translate-mode groq --target-lang ja</code></pre>
+        <p>既存の <code>work/input.mp4</code> を使用する場合:</p>
+        <pre><code>python -m app.main --url "placeholder" --skip-download --force</code></pre>
+      </section>
+
+      <section id="settings">
+        <h2>5. 設定と環境変数</h2>
+        <h3>config.yaml（主要項目）</h3>
+        <ul>
+          <li><code>translate.mode</code>: 既定 <code>groq</code>（キー必要）</li>
+          <li><code>translate.source_lang</code>: 既定 <code>auto</code></li>
+          <li><code>translate.target_lang</code>: 既定 <code>ja</code></li>
+          <li><code>stt.model_size</code>: 既定 <code>medium</code></li>
+          <li><code>voicevox.speed</code>: 既定 <code>1.5</code>、<code>voicevox.pitch</code>: 既定 <code>0.0</code></li>
+          <li><code>output.preview.enabled</code>: 既定 <code>true</code></li>
+        </ul>
+        <h3>.env（必要に応じて）</h3>
+        <ul>
+          <li><code>GROQ_API_KEY</code>（必須） / 任意 <code>GROQ_MODEL</code>（既定 <code>openai/gpt-oss-120b</code>）、<code>GROQ_BASE_URL</code></li>
+          <li><code>DEEPL_API_KEY</code> / <code>GOOGLE_API_KEY</code> / <code>GEMINI_API_KEY</code>（利用時）</li>
+        </ul>
+      </section>
+
+      <section id="translate">
+        <h2>6. 翻訳モード（Groq 既定）</h2>
+        <p>
+          既定の翻訳モードは Groq です。OpenAI 互換の Chat Completions API を用いて 1 文ごとに翻訳します。
+          環境変数 <code>GROQ_API_KEY</code> を設定してください。失敗時は <code>argos</code> → <code>mymemory</code> の順でフォールバックします。
+        </p>
+      </section>
+
+      <section id="stt">
+        <h2>7. STT（文字起こし）</h2>
+        <ul>
+          <li>既定モデルサイズは <code>medium</code>。<code>int8</code> で軽量動作。</li>
+          <li>長時間動画は <code>chunk_minutes</code> を使って分割処理（既定: 10 分）。</li>
+          <li>検出言語は <code>work/detected_lang.txt</code> に保存され、翻訳時に自動使用されます。</li>
+        </ul>
+      </section>
+
+      <section id="audio">
+        <h2>8. Audio/TTS（VOICEVOX）</h2>
+        <ul>
+          <li>速度の既定は <code>1.5</code>、ピッチは <code>0.0</code>。</li>
+          <li>尺合わせ（Align）有効時は、セグメントの開始時刻と間（無音）を保持しつつ、必要に応じて軽くパッドします。</li>
+          <li>合成後はラウドネス正規化（loudnorm）を実行、映像との合成では音声が短い場合は自動無音で伸ばし、映像が先に終了する場合は音声を末尾で切ります。</li>
+        </ul>
+      </section>
+
+      <section id="download">
+        <h2>9. ダウンロード設定のコツ</h2>
+        <p>
+          WebM/Opus の音声はまれに警告が出ることがあります。気になる場合は m4a を優先するフォーマットを推奨します。
+        </p>
+        <pre><code>bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]</code></pre>
+      </section>
+
+      <section id="troubleshoot">
+        <h2>10. トラブルシュート</h2>
+        <ul>
+          <li><strong>pip/yt-dlp が別 venv を指す</strong>: <code>python -m pip ...</code> / <code>python -m yt_dlp ...</code> を使用し、venv を作り直してください。</li>
+          <li><strong>Opus 警告</strong>: 実行に致命的でない場合が多いです。m4a 優先のフォーマットに変更を推奨。</li>
+          <li><strong>翻訳が進まない</strong>: <code>GROQ_API_KEY</code> を設定。失敗時は自動で <code>argos</code> / <code>mymemory</code> へフォールバック。</li>
+          <li><strong>吹き替えが途中で切れる</strong>: 強制再実行（GUI のチェックまたは <code>--force</code>）。最新版ではセグメント間の無音を保持し、切り詰めない方針に改善済み。</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2>11. よくある質問</h2>
+        <p><strong>Q.</strong> 既存の動画ファイルから処理できますか？<br />
+           <strong>A.</strong> <code>work/input.mp4</code> を置き、<code>--skip-download</code> を指定してください。</p>
+        <p><strong>Q.</strong> GUI で .env は読み込まれますか？<br />
+           <strong>A.</strong> <code>python -m app.main --gui</code> 起動なら自動読込します。<code>python app/gui.py</code> 直実行は非対応です。</p>
+      </section>
+    </main>
+
+    <footer class="container muted">
+      <p>© VDTO — User Manual. この文書はリポジトリの man/ 以下に同梱されています。</p>
+    </footer>
+  </body>
+  </html>
+
